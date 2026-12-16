@@ -4,14 +4,13 @@
 
 create table if not exists public.crm_acces (
   email  text primary key check (email = lower(email) and email like '%_@_%'),
-  admin  boolean not null default false,
   ajoute timestamptz not null default now()
 );
 
--- Les comptes qui existent déjà gardent leur accès. Le plus ancien compte devient administrateur.
-insert into public.crm_acces (email, admin)
-select lower(u.email), u.id = (select id from auth.users order by created_at limit 1)
-from auth.users u where u.email is not null
+-- L'administratrice (seule à pouvoir ajouter ou retirer des accès) et les comptes qui existent déjà.
+insert into public.crm_acces (email) values ('ayanajem780@gmail.com') on conflict (email) do nothing;
+insert into public.crm_acces (email)
+select lower(u.email) from auth.users u where u.email is not null
 on conflict (email) do nothing;
 
 -- Fonctions utilisées par les règles d'accès.
@@ -22,10 +21,10 @@ $$;
 
 create or replace function public.crm_est_admin() returns boolean
 language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from public.crm_acces where email = lower(auth.jwt() ->> 'email') and admin);
+  select lower(auth.jwt() ->> 'email') = 'ayanajem780@gmail.com';
 $$;
 
--- Pour l'administrateur : quels e-mails autorisés ont déjà créé leur mot de passe.
+-- Pour l'administratrice : quels e-mails autorisés ont déjà créé leur mot de passe.
 create or replace function public.crm_comptes() returns setof text
 language sql stable security definer set search_path = '' as $$
   select lower(u.email) from auth.users u
@@ -35,7 +34,7 @@ $$;
 revoke all on function public.crm_comptes() from public, anon;
 grant execute on function public.crm_autorise(), public.crm_est_admin(), public.crm_comptes() to authenticated;
 
--- Règles de la liste : les membres la voient, seul un administrateur la modifie.
+-- Règles de la liste : les membres la voient, seule l'administratrice la modifie.
 alter table public.crm_acces enable row level security;
 revoke all on public.crm_acces from anon;
 grant select, insert, update, delete on public.crm_acces to authenticated;

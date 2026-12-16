@@ -291,6 +291,7 @@ let mode='loading',slow=false,readOnly=false,seq=0;
 let ui={q:'',statut:'',tf:'afaire',rf:'avenir',day:today()};
 
 let sb=null;
+const ADMIN_EMAIL='ayanajem780@gmail.com';
 let ME={email:'',admin:false},ACC=[],COMPTES=[];
 const TABLE='crm_items';
 function apply(r){if(!r||!S[r.col])return;const o={...(r.data||{}),id:r.id},i=S[r.col].findIndex(x=>x.id===r.id);if(i>=0)S[r.col][i]=o;else S[r.col].push(o)}
@@ -323,14 +324,14 @@ async function fetchAll(){
 }
 async function loadAcces(){
   const {data,error}=await sb.from('crm_acces').select('*').order('email');if(error)return false;
-  ACC=data||[];const m=ACC.find(a=>a.email===ME.email);ME.admin=!!(m&&m.admin);COMPTES=[];
+  ACC=data||[];ME.admin=ME.email===ADMIN_EMAIL;COMPTES=[];
   if(ME.admin){const r=await sb.rpc('crm_comptes');if(!r.error)COMPTES=(r.data||[]).map(x=>typeof x==='string'?x:Object.values(x||{})[0])}
   return true}
 async function start(){
   $('#login').hidden=true;mode='loading';render();
   const {data:u}=await sb.auth.getUser();ME.email=String(u&&u.user&&u.user.email||'').toLowerCase();
   if(await loadAcces()&&!ACC.some(a=>a.email===ME.email)){try{await sb.auth.signOut()}catch(_){}
-    showLogin('in','Cet e-mail n\'a pas (ou plus) accès au CRM. Demandez à l\'administratrice de l\'ajouter dans la page Accès.',true);return}
+    showLogin('in','Cet e-mail n\'a pas (ou plus) accès au CRM. Demandez à Aya de l\'ajouter dans la page Accès.',true);return}
   $('#logout').hidden=false;route();
   const ok=await fetchAll();mode='db';slow=!ok;render();
   sb.channel('crm').on('postgres_changes',{event:'*',schema:'public',table:TABLE},p=>{
@@ -508,10 +509,10 @@ analytics(){
   <div class="grid half"><div class="card"><h2>Contacts par statut</h2><p class="sub">Répartition de votre base</p>${hbars(stt)}</div><div class="card"><h2>Contacts par source</h2><p class="sub">D'où viennent vos prospects</p>${src.length?hbars(src):'<p class="mut">Renseignez la source de vos contacts pour voir ce graphique.</p>'}</div></div>`;
 },
 acces(){
-  const list=[...ACC].sort((a,b)=>(b.admin-a.admin)||a.email.localeCompare(b.email));
-  return head('Accès','Les e-mails autorisés à se connecter au CRM. Chaque personne choisit elle-même son mot de passe.',`<button class="btn primary" data-act="add-acces">+ Autoriser un e-mail</button>`)+
+  const isAdm=a=>a.email===ADMIN_EMAIL,list=[...ACC].sort((a,b)=>(isAdm(b)-isAdm(a))||a.email.localeCompare(b.email));
+  return head('Accès','Les e-mails autorisés à se connecter au CRM. Vous seule pouvez modifier cette liste ; chaque personne choisit elle-même son mot de passe.',`<button class="btn primary" data-act="add-acces">+ Autoriser un e-mail</button>`)+
   `<div class="card"><p class="sub">Après l'ajout, envoyez le lien du CRM à la personne : elle clique sur « Première connexion », saisit son e-mail et choisit son mot de passe.</p><div class="list">${list.map(a=>{const ok=COMPTES.includes(a.email),me=a.email===ME.email;
-    return `<div class="item"><span class="av">${esc(initials(a.email.split('@')[0].replace(/[._-]+/g,' ')))}</span><div class="grow"><b>${esc(a.email)}${me?' <span class="mut">(vous)</span>':''}</b><span class="mut">${ok?'Mot de passe créé':'En attente de sa première connexion'}</span></div>${a.admin?'<span class="pill ex">Admin</span>':''}<span class="pill ${ok?'good':'warn'}">${ok?'Actif':'Invité'}</span>${me?'':`<button class="btn sm" data-act="admin-acces" data-email="${esc(a.email)}">${a.admin?'Retirer admin':'Rendre admin'}</button><button class="btn sm danger" data-act="del-acces" data-email="${esc(a.email)}">Retirer</button>`}</div>`}).join('')||'<p class="mut">Aucun e-mail autorisé.</p>'}</div></div>`;
+    return `<div class="item"><span class="av">${esc(initials(a.email.split('@')[0].replace(/[._-]+/g,' ')))}</span><div class="grow"><b>${esc(a.email)}${me?' <span class="mut">(vous)</span>':''}</b><span class="mut">${ok?'Mot de passe créé':'En attente de sa première connexion'}</span></div>${isAdm(a)?'<span class="pill ex">Admin</span>':''}<span class="pill ${ok?'good':'warn'}">${ok?'Actif':'Invité'}</span>${me?'':`<button class="btn sm danger" data-act="del-acces" data-email="${esc(a.email)}">Retirer</button>`}</div>`}).join('')||'<p class="mut">Aucun e-mail autorisé.</p>'}</div></div>`;
 }};
 
 /* ---------- Formulaires ---------- */
@@ -631,20 +632,16 @@ function teamModal(){const m=$('#modal');F=null;
   m.hidden=false}
 
 function accesForm(){openForm({title:'Autoriser un e-mail',info:'La personne pourra ensuite créer son propre mot de passe avec « Première connexion ».',fields:[
-  {id:'email',label:'Adresse e-mail (Gmail)',type:'email',required:true,ph:'prenom.nom@gmail.com',full:true},
-  {id:'admin',label:'Rôle',type:'select',full:true,options:[{v:'',l:'Membre'},{v:'1',l:'Administrateur (peut gérer les accès)'}],value:''}],
+  {id:'email',label:'Adresse e-mail (Gmail)',type:'email',required:true,ph:'prenom.nom@gmail.com',full:true}],
   onSave:async o=>{const email=o.email.toLowerCase();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return {err:'Adresse e-mail invalide.'};
     if(ACC.some(a=>a.email===email))return {err:'Cet e-mail est déjà autorisé.'};
-    const {error}=await sb.from('crm_acces').insert({email,admin:o.admin==='1'});if(error)return {err:'Ajout impossible. Réessayez.'};
+    const {error}=await sb.from('crm_acces').insert({email});if(error)return {err:'Ajout impossible. Réessayez.'};
     await loadAcces();toast(email+' peut maintenant créer son mot de passe.');return true}})}
 async function delAcces(el){const email=el.dataset.email;
   if(!el.dataset.sure){el.dataset.sure='1';el.textContent='Confirmer le retrait';return}
   el.disabled=true;const {error}=await sb.from('crm_acces').delete().eq('email',email);
   if(error){toast('Retrait impossible.');el.disabled=false;return}await loadAcces();toast(email+' n\'a plus accès au CRM.');render()}
-async function toggleAdmin(email){const a=ACC.find(x=>x.email===email);if(!a)return;
-  const {error}=await sb.from('crm_acces').update({admin:!a.admin}).eq('email',email);
-  if(error){toast('Modification impossible.');return}await loadAcces();render()}
 
 /* ---------- Événements ---------- */
 const ACT={
@@ -659,7 +656,6 @@ $('#main').addEventListener('click',e=>{
   if(a==='toggle-item'){const x=by(id,'taches');if(x){const n=Number(el.dataset.i),c=items(x).map((it,j)=>j===n?{...it,ok:el.checked}:it);save('taches',{...x,checklist:c,fait:c.length>0&&c.every(i=>i.ok)})}return}
   if(a==='add-acces'){accesForm();return}
   if(a==='del-acces'){delAcces(el);return}
-  if(a==='admin-acces'){toggleAdmin(el.dataset.email);return}
   if(a==='tf'){ui.tf=el.dataset.f;render();return}
   if(a==='rf'){ui.rf=el.dataset.f;render();return}
   if(a==='day'){ui.day=el.dataset.d;render();return}
@@ -718,9 +714,9 @@ $('#loginform').addEventListener('submit',async e=>{e.preventDefault();
       if(error)return fail(/not confirmed/i.test(error.message)?'Confirmez d\'abord votre e-mail : cliquez sur le lien reçu dans votre boîte mail.':authErr(error,'E-mail ou mot de passe incorrect.'));
       start();return}
     if(lg==='up'){const {data,error}=await sb.auth.signUp({email,password:p,options:{emailRedirectTo:backTo()}});
-      if(error){const m=error.message||'';return fail(/database error|CRM_NON_AUTORISE/i.test(m)?'Cet e-mail n\'est pas autorisé. Demandez à l\'administratrice de l\'ajouter dans la page Accès.'
+      if(error){const m=error.message||'';return fail(/database error|CRM_NON_AUTORISE/i.test(m)?'Cet e-mail n\'est pas autorisé. Demandez à Aya de l\'ajouter dans la page Accès.'
         :/already (registered|exists)/i.test(m)?'Ce compte existe déjà : utilisez « Se connecter ».'
-        :/signups? not allowed|disabled/i.test(m)?'La création de compte n\'est pas encore activée. Prévenez l\'administratrice.'
+        :/signups? not allowed|disabled/i.test(m)?'La création de compte n\'est pas encore activée. Prévenez Aya.'
         :/password/i.test(m)?'Mot de passe refusé : choisissez-en un plus long ou plus varié.':authErr(error,'Création du compte impossible. Réessayez.'))}
       if(data&&data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)return fail('Ce compte existe déjà : utilisez « Se connecter » ou « Mot de passe oublié ? ».');
       if(data&&data.session){start();return}
