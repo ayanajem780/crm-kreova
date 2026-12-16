@@ -1,6 +1,6 @@
-# CRM kréova
+# CRM Azora
 
-CRM interne de kréova : tableau de bord, contacts, pipeline de deals, tâches, emploi du temps de l'équipe et analytics. Interface en français, montants en MAD.
+CRM interne d'Azora : tableau de bord, contacts, pipeline de deals, tâches, emploi du temps de l'équipe et analytics. Interface en français, montants en MAD.
 
 - **Site** : un seul fichier `index.html` (aucune installation, aucun build).
 - **Données** : base Supabase (gratuite), partagée en direct entre les membres de l'équipe.

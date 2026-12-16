@@ -3,29 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CRM kréova</title>
+<title>CRM Azora</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
 <style>
-/* Layout : barre latérale Nuit fixe + zone de travail claire ; cartes plates, bleu électrique pour l'action, lime réservé à la marque. */
+/* Palette Azora, inspirée de la géode d'azurite : cœur bleu nuit, cristaux bleu cobalt, reflets pervenche, roche sable pour la marque. */
 :root{
-  --bg:#F3F4FA; --surface:#FFFFFF; --ink:#0E0F1A; --muted:#62657A; --line:#E2E4EF;
-  --accent:#4B5BFF; --accent-ink:#FFFFFF; --soft:#ECEEFF; --lime:#C8F45A; --nuit:#0E0F1A; --acier:#9EA0AE;
-  --good:#168A5B; --warn:#B27705; --bad:#CF3D57; --violet:#7C4DE8;
+  --bg:#F1F2FB; --surface:#FFFFFF; --ink:#0B0D2B; --muted:#5D6185; --line:#DEE1F3;
+  --accent:#2338E0; --accent-ink:#FFFFFF; --soft:#E7EAFF; --lime:#C9A27E; --nuit:#0A0B26; --acier:#9297BF;
+  --good:#168A5B; --warn:#B27705; --bad:#CF3D57; --violet:#5B3FD6;
   --display:"Syne","Trebuchet MS",sans-serif; --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --r:12px;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#090A12; --surface:#141624; --ink:#F1F2F8; --muted:#9EA0AE; --line:#262A40;
-    --accent:#7582FF; --accent-ink:#0E0F1A; --soft:#1D2142; --good:#3CC48E; --warn:#E3A72F; --bad:#F0667E; --violet:#A584FF;
+    --bg:#07081C; --surface:#11132E; --ink:#EEF0FF; --muted:#9A9EC6; --line:#23275A;
+    --accent:#6F82FF; --accent-ink:#07081C; --soft:#1A1F52; --good:#3CC48E; --warn:#E3A72F; --bad:#F0667E; --violet:#9C88FF;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#090A12; --surface:#141624; --ink:#F1F2F8; --muted:#9EA0AE; --line:#262A40;
-  --accent:#7582FF; --accent-ink:#0E0F1A; --soft:#1D2142; --good:#3CC48E; --warn:#E3A72F; --bad:#F0667E; --violet:#A584FF;
+  --bg:#07081C; --surface:#11132E; --ink:#EEF0FF; --muted:#9A9EC6; --line:#23275A;
+  --accent:#6F82FF; --accent-ink:#07081C; --soft:#1A1F52; --good:#3CC48E; --warn:#E3A72F; --bad:#F0667E; --violet:#9C88FF;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -43,9 +43,9 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .brand b{font-family:var(--display);font-size:20px;letter-spacing:-.02em;font-weight:700}
 .brand small{display:block;color:var(--acier);font-size:11px}
 .nav{display:flex;flex-direction:column;gap:3px}
-.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:#C9CBD8;text-decoration:none;font-weight:500}
-.nav a:hover{background:#1B1D2E;color:#fff}
-.nav a[aria-current="page"]{background:#4B5BFF;color:#fff}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:#C3C8EE;text-decoration:none;font-weight:500}
+.nav a:hover{background:#171A45;color:#fff}
+.nav a[aria-current="page"]{background:#2338E0;color:#fff}
 .nav svg{width:17px;height:17px;flex:none}
 .side .foot{margin-top:auto;color:var(--acier);font-size:11px;padding:0 6px}
 .side .foot .out{margin-left:0}
@@ -123,7 +123,7 @@ tbody tr:last-child td{border-bottom:0}
 .cl input{width:16px;height:16px;accent-color:var(--accent);flex:none;cursor:pointer}
 .cl .ok span{text-decoration:line-through;color:var(--muted)}
 .slot.done{opacity:.55}
-.slot.rdv{box-shadow:inset 4px 0 0 #C8F45A}
+.slot.rdv{box-shadow:inset 4px 0 0 var(--lime)}
 .slot.off{opacity:.45}.slot.off b{text-decoration:line-through}
 .rdvrow{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
 .rdvrow:hover{background:var(--soft)}
@@ -170,7 +170,7 @@ tbody tr:last-child td{border-bottom:0}
 .slot b{display:block;font-weight:600;overflow-wrap:anywhere}
 .nowline{position:absolute;left:0;right:0;height:2px;background:var(--bad);pointer-events:none}
 
-#modal{position:fixed;inset:0;background:rgba(9,10,18,.55);display:grid;place-items:center;padding:16px;z-index:20}
+#modal{position:fixed;inset:0;background:rgba(7,8,28,.6);display:grid;place-items:center;padding:16px;z-index:20}
 #modal[hidden]{display:none}
 .dialog{background:var(--surface);border-radius:14px;border:1px solid var(--line);width:min(480px,100%);max-height:100%;display:flex;flex-direction:column}
 .dialog header{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 6px}
@@ -189,16 +189,16 @@ tbody tr:last-child td{border-bottom:0}
 .err{color:var(--bad);margin:0;padding:0 18px;font-size:13px}
 .dialog footer{display:flex;gap:8px;padding:14px 18px 16px;align-items:center}
 .dialog footer .sp{flex:1}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--nuit);color:#fff;border-radius:10px;padding:10px 16px;z-index:30;max-width:calc(100% - 32px);border:1px solid #2B2E45}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--nuit);color:#fff;border-radius:10px;padding:10px 16px;z-index:30;max-width:calc(100% - 32px);border:1px solid #262A5E}
 #toast[hidden]{display:none}
-#login{position:fixed;inset:0;background:var(--nuit);display:grid;place-items:center;padding:16px;z-index:40}
+#login{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 35%,#1E2FA8 0%,#121766 35%,var(--nuit) 75%);display:grid;place-items:center;padding:16px;z-index:40}
 #login[hidden],#login [hidden]{display:none!important}
 #login form{background:var(--surface);border-radius:14px;padding:26px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px}
 #login h1{font-size:22px}
 #login p{margin:0;color:var(--muted)}
 #login label{display:flex;flex-direction:column;gap:4px;font-weight:500;font-size:13px}
 #login input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px}
-.side .out{background:none;border:1px solid #2B2E45;color:#C9CBD8;border-radius:8px;padding:6px 10px;cursor:pointer;margin:0 6px 8px;font-size:12px}
+.side .out{background:none;border:1px solid #262A5E;color:#C3C8EE;border-radius:8px;padding:6px 10px;cursor:pointer;margin:0 6px 8px;font-size:12px}
 .side .out[hidden]{display:none}
 
 @media (max-width:860px){
@@ -218,18 +218,18 @@ tbody tr:last-child td{border-bottom:0}
 <div class="app">
   <aside class="side">
     <div class="brand">
-      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#1B1D2E"/><g fill="#4B5BFF"><rect x="6" y="6" width="5" height="5" rx="1"/><rect x="6" y="12.5" width="5" height="5" rx="1"/><rect x="6" y="19" width="5" height="5" rx="1"/><rect x="12.5" y="12.5" width="5" height="5" rx="1"/><rect x="19" y="19" width="5" height="5" rx="1"/></g><rect x="19" y="6" width="5" height="5" rx="1" fill="#C8F45A"/></svg>
-      <div><b>kréova</b><small>CRM interne</small></div>
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#171A45"/><circle cx="15" cy="15" r="10.5" fill="#C9A27E"/><circle cx="15" cy="15" r="9" fill="#2338E0"/><g fill="#6F82FF"><path d="M15 6.5l3.2 3.8-3.2 2-3.2-2z"/><path d="M23.3 13.5l-2.4 4.2-2.6-2.6 1.4-3.4z"/><path d="M8.6 16.8l2.5-3.6 2.2 2.8-1.9 3.2z"/><path d="M16.6 23.2l-3.8-.6 1.2-3.3 3.3 1z"/></g><circle cx="15" cy="15" r="3.6" fill="#0A0B26"/><path d="M13.6 13.4l1.6-.9 1.2 1.6" stroke="#B9C4FF" stroke-width=".9" fill="none" stroke-linecap="round"/></svg>
+      <div><b>Azora</b><small>CRM interne</small></div>
     </div>
     <nav class="nav" id="nav" aria-label="Menu principal"></nav>
-    <div class="foot"><button class="out" id="logout" hidden>Se déconnecter</button><div>Strategy behind every pixel</div></div>
+    <div class="foot"><button class="out" id="logout" hidden>Se déconnecter</button><div>Azora</div></div>
   </aside>
   <main class="main" id="main" data-keep="main"></main>
 </div>
 <div id="modal" hidden></div>
 <div id="toast" role="status" hidden></div>
 <div id="login" hidden><form id="loginform" novalidate>
-  <h1>CRM kréova</h1>
+  <h1>CRM Azora</h1>
   <div class="tools" id="lg-tabs"><button type="button" class="btn sm on" data-lg="in">Se connecter</button><button type="button" class="btn sm" data-lg="up">Première connexion</button></div>
   <p id="lg-intro"></p>
   <label id="lg-email-l">E-mail<input id="lg-email" type="email" autocomplete="username" required></label>
@@ -251,7 +251,7 @@ const STATUTS=[{k:'chaud',l:'Lead chaud',cls:'bad'},{k:'tiede',l:'Lead tiède',c
 const SERVICES=['Automatisation IA','Développement web','Marketing 360','Réseaux sociaux','Branding','Autre'];
 const SOURCES=['Prospection terrain','Appel','Instagram','LinkedIn','Recommandation','Site web','Autre'];
 const PRIOS=[{k:'haute',l:'Haute',cls:'bad'},{k:'normale',l:'Normale',cls:'info'},{k:'basse',l:'Basse',cls:''}];
-const COLORS=['#4B5BFF','#168A5B','#CF3D57','#B27705','#7C4DE8','#0E8FA3','#D0558C','#62657A'];
+const COLORS=['#2338E0','#168A5B','#CF3D57','#B27705','#7C4DE8','#0E8FA3','#D0558C','#62657A'];
 const ROUTES=[['dashboard','Tableau de bord','M3 3h7v7H3zM14 3h7v4h-7zM14 11h7v10h-7zM3 14h7v7H3z'],['contacts','Contacts','M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21a8 8 0 0 1 16 0'],['deals','Deals','M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z'],['taches','Tâches','M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M4 20h16'],['planning','Emploi du temps','M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h2M12 14h2M16 14h0M8 17h2M12 17h2'],['rdv','RDV clients','M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4'],['analytics','Analytics','M4 20V10M10 20V4M16 20v-7M22 20H2'],['acces','Accès','M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v2']];
 const RDV_TYPES=['Dans nos locaux','Chez le client','Appel','Visio'];
 const RDV_STATUTS=[{k:'prevu',l:'Prévu',cls:'info'},{k:'confirme',l:'Confirmé',cls:'ex'},{k:'effectue',l:'Effectué',cls:'good'},{k:'reporte',l:'Reporté',cls:'warn'},{k:'annule',l:'Annulé',cls:'bad'}];
@@ -367,7 +367,7 @@ function examples(){
   Object.assign(out.find(o=>o[1].id===id('p2'))[1],{type:'rdv',titre:'RDV Salle Atlas Fit',objet:'Présentation offre réseaux sociaux',contact:id(1),rdvType:'Chez le client',lieu:'Salle Atlas Fit, Agadir',statut:'confirme'});
   out.push(['planning',{id:id('p9'),type:'rdv',titre:'RDV Riad Tafoukt',objet:'Devis gestion Instagram',contact:id(2),rdvType:'Visio',lieu:'Google Meet',statut:'prevu',membre:id('m1'),date:addDays(t,1),debut:'10:00',fin:'11:00',exemple:ex}]);
   out.push(['taches',{id:id('tp6'),titre:'RDV Riad Tafoukt',echeance:addDays(t,1),priorite:'normale',membre:id('m1'),contact:id(2),slot:id('p9'),fait:false,checklist:[{t:'Envoyer le lien Google Meet',ok:true},{t:'Préparer le devis',ok:false}],exemple:ex}]);
-  const CL={2:['Préparer la présentation kréova','Imprimer le devis','Faire le compte rendu'],4:['Écrire les scripts','Préparer le matériel','Tourner 3 Reels'],5:['Monter les vidéos','Ajouter les sous-titres','Publier sur Instagram'],7:['Page d’accueil','Formulaire de réservation','Version mobile'],8:['Créer le flux WhatsApp','Tester avec le client']};
+  const CL={2:['Préparer la présentation Azora','Imprimer le devis','Faire le compte rendu'],4:['Écrire les scripts','Préparer le matériel','Tourner 3 Reels'],5:['Monter les vidéos','Ajouter les sous-titres','Publier sur Instagram'],7:['Page d’accueil','Formulaire de réservation','Version mobile'],8:['Créer le flux WhatsApp','Tester avec le client']};
   [['m1','RDV Salle Atlas Fit',2],['m2','Tournage Reels',4],['m2','Montage et publication',5],['m3','Intégration site vitrine',7],['m3','Automatisation WhatsApp',8]].forEach((x,i)=>out.push(['taches',{id:id('tp'+(i+1)),titre:x[1],echeance:t,priorite:'normale',membre:id(x[0]),slot:id('p'+x[2]),fait:false,checklist:CL[x[2]].map((s,j)=>({t:s,ok:i===1&&j===0})),exemple:ex}]));
   return out;
 }
@@ -419,7 +419,7 @@ function memberChip(id){const m=by(id,'equipe');return m?`<span class="pill" sty
 const VIEWS={
 dashboard(){
   const add=`<button class="btn primary" data-act="add-contact">+ Ajouter un contact</button>`;
-  if(isEmpty())return head('Tableau de bord','Bienvenue dans le CRM kréova.')+`<div class="card empty"><h2>Votre CRM est prêt</h2><p>Ajoutez votre premier contact, ou chargez des exemples pour découvrir chaque page.</p><div class="tools">${add}<button class="btn" data-act="load-ex">Charger des exemples</button></div></div>`;
+  if(isEmpty())return head('Tableau de bord','Bienvenue dans le CRM Azora.')+`<div class="card empty"><h2>Votre CRM est prêt</h2><p>Ajoutez votre premier contact, ou chargez des exemples pour découvrir chaque page.</p><div class="tools">${add}<button class="btn" data-act="load-ex">Charger des exemples</button></div></div>`;
   const D=S.deals,won=D.filter(d=>d.etape==='gagne'),lost=D.filter(d=>d.etape==='perdu'),act=D.filter(active),mk=today().slice(0,7);
   const wonM=won.filter(d=>wonDate(d).startsWith(mk)).reduce((s,d)=>s+num(d.montant),0);
   const conv=won.length+lost.length?Math.round(won.length/(won.length+lost.length)*100)+' %':'—';
