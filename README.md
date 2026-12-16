@@ -4,7 +4,7 @@ CRM interne de kréova : tableau de bord, contacts, pipeline de deals, tâches, 
 
 - **Site** : un seul fichier `index.html` (aucune installation, aucun build).
 - **Données** : base Supabase (gratuite), partagée en direct entre les membres de l'équipe.
-- **Accès** : chaque membre se connecte avec un e-mail et un mot de passe créés par l'administratrice.
+- **Accès** : l'administratrice autorise des adresses e-mail (page **Accès** du CRM) ; chaque personne crée ensuite elle-même son mot de passe avec « Première connexion ».
 
 Tant que `config.js` n'est pas rempli, le site s'ouvre en **mode démonstration** (exemples non enregistrés).
 
@@ -14,12 +14,18 @@ Tant que `config.js` n'est pas rempli, le site s'ouvre en **mode démonstration*
 1. Aller sur https://supabase.com, créer un compte, puis **New project** (nom : `crm-kreova`, région : Europe).
 2. Menu **SQL Editor** → **New query** → coller tout le contenu du fichier `supabase.sql` → **Run**.
 
-### 2. Fermer les inscriptions (important)
-Menu **Authentication** → **Sign In / Providers** → désactiver **Allow new users to sign up** → enregistrer.
-Sans cela, n'importe qui pourrait se créer un compte et lire vos contacts.
+### 2. Accès par e-mail (liste autorisée)
+1. **SQL Editor** → **New query** → coller tout le contenu de `supabase-acces.sql` → **Run**.
+   Les comptes existants gardent leur accès ; le plus ancien devient administrateur.
+2. **Authentication** → **Sign In / Providers** → activer **Allow new users to sign up** (seuls les e-mails de la liste pourront créer un compte, le script SQL bloque les autres). Laisser **Confirm email** activé : la personne prouve que l'adresse est bien la sienne.
+3. **Authentication** → **URL Configuration** : **Site URL** = l'adresse du CRM (ex. `https://ayanajem780.github.io/crm-kreova/`), et l'ajouter aussi dans **Redirect URLs**. C'est là que mènent les liens de confirmation et de « Mot de passe oublié ».
 
-### 3. Créer les comptes de l'équipe
-Menu **Authentication** → **Users** → **Add user** → **Create new user** : e-mail + mot de passe, cocher **Auto Confirm User**. Répéter pour chaque membre.
+Ne jamais activer les inscriptions avant d'avoir lancé `supabase-acces.sql`.
+
+### 3. Ajouter un membre
+Dans le CRM, page **Accès** (visible seulement par les administrateurs) → **+ Autoriser un e-mail**.
+Envoyer ensuite le lien du CRM à la personne : **Première connexion** → son e-mail → elle choisit son mot de passe → elle clique sur le lien de confirmation reçu.
+**Retirer** coupe l'accès immédiatement.
 
 ### 4. Relier le site à la base
 Menu **Project Settings** → **API** : copier **Project URL** et la clé **publishable**.
